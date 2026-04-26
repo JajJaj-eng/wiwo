@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プログラミング評価送信</title>
+    <script charset="utf-8" src="https://line-scdn.net"></script>
+    <style>
+        body { text-align: center; padding-top: 50px; font-family: sans-serif; background: #f4f7f6; color: #333; }
+        .btn { padding: 15px 30px; font-size: 18px; font-weight: bold; cursor: pointer; background: #06C755; color: white; border: none; border-radius: 10px; box-shadow: 0 4px 0 #04a948; transition: 0.1s; }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #04a948; }
+        .btn:disabled { background: #ccc; box-shadow: none; }
+        #msg { margin-top: 15px; color: #666; font-size: 14px; padding: 0 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>スキル評価を送信</h2>
+    <button id="sendBtn" class="btn" onclick="sendFlex()" disabled>読み込み中...</button>
+    <p id="msg">準備をしています...</p>
+
+    <script>
+        const LIFF_ID = '2009892193-VMOAgcGM';
+
+        window.onload = function() {
+            liff.init({ liffId: LIFF_ID })
+                .then(() => {
+                    if (!liff.isLoggedIn()) {
+                        liff.login();
+                    } else {
+                        const btn = document.getElementById('sendBtn');
+                        btn.disabled = false;
+                        btn.innerText = '評価レポートを送信！';
+                        document.getElementById('msg').innerText = '準備OK！トーク画面でボタンを押してね';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('msg').innerText = "エラー: " + err.message;
+                });
+        };
+
+        async function sendFlex() {
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+
+            try {
+                await liff.sendMessages([
+                    {
+                        "type": "flex",
+                        "altText": "プログラミングスキル評価レポート",
+                        "contents": {
+                          "type": "bubble",
+                          "header": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "contents": [
+                              { "type": "text", "text": "SKILL REPORT", "color": "#ffffff", "size": "xs", "weight": "bold" },
+                              { "type": "text", "text": "プログラミング言語 評価", "color": "#ffffff", "size": "lg", "weight": "bold", "margin": "sm" }
+                            ],
+                            "backgroundColor": "#06C755",
+                            "paddingAll": "20px"
+                          },
+                          "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "spacing": "md",
+                            "contents": [
+                              // 各言語の評価ブロックを作成
+                              createSkillBlock("JavaScript", "★★★★☆", "80%"),
+                              createSkillBlock("Python", "★★★★★", "100%"),
+                              createSkillBlock("Java", "★★★☆☆", "60%"),
+                              createSkillBlock("C#", "★★★☆☆", "60%")
+                            ]
+                          },
+                          "footer": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "contents": [
+                              { "type": "text", "text": "※データは現在の学習進捗に基づく", "size": "xxs", "color": "#aaaaaa", "align": "center" }
+                            ]
+                          }
+                        }
+                    }
+                ]);
+                liff.closeWindow();
+            } catch (err) {
+                btn.disabled = false;
+                alert('送信エラー: ' + err.message);
+            }
+        }
+
+        // Flexの言語ブロックを生成する補助関数
+        function createSkillBlock(name, stars, width) {
+            return {
+                "type": "box",
+                "layout": "vertical",
+                "contents": [
+                    { "type": "text", "text": name, "weight": "bold", "size": "sm" },
+                    {
+                        "type": "box",
+                        "layout": "vertical",
+                        "margin": "xs",
+                        "spacing": "xs",
+                        "contents": [
+                            {
+                                "type": "box",
+                                "layout": "vertical",
+                                "contents": [{ "type": "filler" }],
+                                "backgroundColor": "#06C755",
+                                "height": "4px",
+                                "width": width
+                            },
+                            { "type": "text", "text": stars + " (" + width + ")", "size": "xxs", "color": "#888888" }
+                        ]
+                    }
+                ]
+            };
+        }
+    </script>
+</body>
+</html>
